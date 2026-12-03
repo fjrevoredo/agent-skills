@@ -20,7 +20,7 @@ Check versions before you rely on a row: `claude --version`, `opencode --version
 `hermes --version`. The rows were verified on Claude Code 2.1 and OpenCode v2.2 (Windows 11), and
 the Hermes row on Hermes Agent v0.22.5 (Linux).
 
-Later rows, not verified: **Codex** (`~/.codex/AGENTS.md`, or `$CODEX_HOME/AGENTS.md`), **Zed**
+Later rows, not verified: **Zed**
 (`~/.config/zed/AGENTS.md`). There is no standard global AGENTS.md path; each agent has its own.
 Verify a new row with its headless check before you rely on it.
 
@@ -94,6 +94,19 @@ output differs per version: v2.2.5 prints the resolved config; v2.0.32 lists eac
 with its `instructions`. Both are enough for the load check. It proves the config resolves, not that the model sees the file; report it as
 such. v2.2.5 has no debug command that lists skills; to check skills, ask a headless question from
 a temp folder: `opencode run "List only the names of the skills you can load."`
+
+## Codex
+
+- Detect: `codex` on PATH or `~/.codex/`; use `$CODEX_HOME` when set.
+- Global instruction file: `$CODEX_HOME/AGENTS.md`, default `~/.codex/AGENTS.md`.
+- Pointer line: ``- Read `~/.device/INDEX.md` at the start of each session.``
+- Add the topic triggers and proposed rules to that file. Keep every existing line.
+- Codex loads the global file and follows its read instruction; `@file` is not an import.
+- A nonempty `AGENTS.override.md` in Codex home hides `AGENTS.md`. Report it; ask before editing it.
+- Load check: from a neutral folder, `codex exec --skip-git-repo-check "List the instruction sources you loaded."`.
+- Headless check: `codex exec --skip-git-repo-check "<q>"`; allow the agent to read the index.
+- Skills: `~/.agents/skills/`. Start a new session after edits.
+- Official reference: https://developers.openai.com/codex/guides/agents-md (checked 2026-12-03).
 
 ## pi
 
