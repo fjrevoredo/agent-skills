@@ -5,7 +5,7 @@ comparison in chat, an explanation or a root-cause analysis does not need it.
 
 Use [the proposal template](../assets/proposal-template.md). When the proposals are part of an
 exploration doc, their sections replace the "Options", "Recommended direction" and "Next steps" sections
-of the exploration template. Keep one doc.
+of the exploration template. Keep the "Scope and assumptions" section. Keep one doc.
 
 1. **How many.** Give 2–3 proposals by default, or the count the user asks for, up to the number of viable
    approaches. If fewer are viable, say so and why. Merge similar ones. Always add the **status quo**

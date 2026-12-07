@@ -18,7 +18,7 @@
 - Intent: <why the user asks; the decision that this supports>
 - In scope: <...> Out of scope: <...>
 - Criteria and limits: <budget, platform, deadline, priorities>
-- Assumptions:
+- Assumptions: <"none, all verified", or a list:>
   - <assumption> — <why it is not verified> — <how to check it>
 
 ## Summary

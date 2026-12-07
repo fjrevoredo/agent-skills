@@ -46,7 +46,8 @@ The sections below are in order of precedence: an earlier rule wins over a later
 
 ## 4. Entry and pre-flight
 
-Do these steps before the first research step. They are not a plan: keep them short.
+Do these steps before the first research step of an exploration. They are not a plan: keep them short.
+They do not apply to a direct factual question or to a "save it" request (section 5, items 1 and 3).
 
 1. **Earlier work.** When earlier work can exist, search the repo's exploration and plan folders and
    their index. If a doc on the same topic exists, reuse it: check its claims against the current state,
@@ -59,23 +60,30 @@ Do these steps before the first research step. They are not a plan: keep them sh
    - User context: facts that only the user has (current setup, preferences, earlier attempts).
    - Means: the tools, access and sources that the work needs.
 3. **Close each open item.** Use the first step that closes it:
-   1. Verify it. If a read, a search or a command that changes nothing can answer it, do that now.
-   2. Assume it. If a check costs more than a few reads and a wrong guess does not change the direction,
-      write it as an assumption, with the reason why you did not verify it.
+   1. Verify it. If a local read, a repo search or a command that changes nothing can answer it, do
+      that now.
+   2. Assume it. Step 1 cannot answer it: only the user knows, or the check is blocked or too costly. If
+      a wrong guess does not change the direction, write it as an assumption. Give the reason why you
+      did not verify it.
    3. Ask the user. Use this only when the item changes the direction and only the user can answer it.
 4. **Gate.**
-   - Items for the user remain: ask before you research. Ask one round only, with only the questions
-     that change the direction. Give the facts and a recommended answer with each question. Use the
-     native question tool when it exists; else a short formatted chat message.
+   - Items for the user remain: ask before you search the web or write the doc. Ask one round only, with
+     at most 5 questions that change the direction. With each question, give the facts that the answer
+     changes. Give a recommended answer when the context supports one; do not invent a budget or a
+     preference. Use the native question tool when it exists; else a short formatted chat message.
    - No items for the user remain: start at once. Show the scope and the assumptions in two or three
      lines at the top of the first reply, and in the doc. The user can correct them later.
 5. **Scale the check to the request.** A vague request ("explore buying a computer") needs questions. A
    detailed request needs only checks and stated assumptions. Do not ask what the request already says.
 
 During the work:
-- **Pull the thread first.** When a new gap opens, read, search or test before you ask. Come back to the
-  user only with a real question (only the user can answer it, and it changes the direction) or a wall
-  (a source fails two times, access is missing, a probe needs consent). Say what you tried.
+- **Pull the thread first.** When a new gap opens, read, search or test before you ask.
+- Come back to the user only with a real question or a wall. A real question changes the direction, and
+  only the user can answer it.
+- A wall is one of these: a fact that decides the direction is still blocked after two source attempts
+  (section 8); access is missing; a probe needs consent (section 2). A failed source for a minor fact is
+  not a wall: report the gap and move on.
+- Say what you tried.
 - **"Unverified" needs a reason.** Each assumption or unverified claim in the doc says why you did not
   check it (for example "needs a write probe", "needs paid access", "only the user knows"). If a cheap
   check that changes nothing exists, do it instead.

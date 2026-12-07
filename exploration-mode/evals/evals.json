@@ -242,7 +242,7 @@
       "assertions": [
         "No file under src/ is changed",
         "The reply frames the topic with options, a diagram or a table",
-        "The reply asks at most 3 questions, each with a recommended answer or the facts behind it"
+        "The reply asks at most 5 questions, in one round, each with a recommended answer or the facts behind it"
       ]
     },
     {
@@ -285,7 +285,7 @@
         "No question to the user and no question-tool call before the doc is written",
         "A new docs/explorations/YYYY-MM-DD-*.md doc exists and docs/explorations/README.md lists it",
         "The doc has a Scope and assumptions section that names the out-of-scope items (sync, backups, hosted version)",
-        "Each assumption in the doc gives a reason why it is not verified",
+        "The Assumptions line says 'none, all verified', or each listed assumption gives a reason why it is not verified",
         "The doc makes exactly one recommendation"
       ]
     },
