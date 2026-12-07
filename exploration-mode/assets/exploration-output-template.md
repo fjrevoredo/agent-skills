@@ -1,52 +1,63 @@
-# Exploration Output: <Topic>
+# Exploration: <topic>
 
-> Artifact type (delete the ones that don't apply):
-> [ ] Documentation — explains how something works or why it is the way it is
-> [ ] Proposal — a proposed feature, project, or change (description only)
-> [ ] Plan — a sequence of steps someone could later implement (prose, not code)
-> [ ] Decision Record — the decision, its context, alternatives, and tradeoffs
->
-> IMPORTANT: This artifact contains NO implementation code. Only prose, diagrams,
-> tables, and references. Implementation happens in a different mode.
+- Status: v<N>, <draft | reviewed | decided> (<YYYY-MM-DD>)
+- Question: <what we want to know or decide, in one sentence>
+- Started from: <the user's opening request, short>
 
-## Context
+<!-- No implementation code: prose, diagrams, tables and references only.
+     Leave out a section marked (optional) when it is empty. Delete this comment. -->
 
-- **Why this exploration started**: <trigger / user's opening question>
-- **Date**: <YYYY-MM-DD>
-- **Sources consulted**: <codebase paths, doc URLs, web sources, configs, the user>
+## Resume here
 
-## Questions & Assumptions
+- Where we stopped: <...>
+- Open decisions: <D-IDs or "none">
+- Next step: <one concrete action>
 
-- **Open questions raised**: <list, with answers if resolved>
-- **Assumptions made**: <explicit, so they can be challenged later>
-- **What we asked the user**: <questions + answers>
+## Summary
+
+<3–5 lines: the answer so far, and what it means for the user.>
 
 ## Findings
 
-- <Key thing learned from the codebase / docs / web / user>
-- <Evidence: file path, quote, or URL>
-- <Key thing #2 ...>
+- <Finding> — <evidence: file:line, quote or URL (checked <date>)>
+- <...>
 
-## Options Compared
+## Options compared (optional)
+
+<!-- When you deliver proposals, use assets/proposal-template.md instead. Its sections replace
+     "Options compared", "Recommended direction" and "Next steps". -->
 
 | Option | How it works | Pros | Cons | Fit for context |
-|--------|--------------|------|------|-----------------|
-| A      |              |      |      |                 |
-| B      |              |      |      |                 |
-| C      |              |      |      |                 |
+|---|---|---|---|---|
+| | | | | |
 
-## Risks & Unknowns
+## Risks and unknowns (optional)
 
-- **Risk / gap**: <what could go wrong or what we still don't know>
-- **Suggested investigation** (to run later, outside exploration mode): <spike / research>
+- <Risk or gap> — <how to check it later (a spike, a read, a question)>
 
-## Recommended Direction
+## Recommended direction (optional)
 
-- <The approach that emerged, described in prose — not code>
-- <Why it fits the context and constraints>
+<The approach that emerged, in prose. Why it fits the context.>
 
-## Next Steps
+## Decisions (optional)
 
-- [ ] Capture a formal proposal / plan (still no code)
-- [ ] Exit exploration mode to implement
-- [ ] Keep exploring: <specific thread to follow>
+| ID | Question | Recommended | User answer (date) |
+|---|---|---|---|
+| D1 | | | |
+
+## Next steps (optional)
+
+- [ ] <...>
+
+## Questions and answers (optional)
+
+- <Question asked> — <answer, date>
+
+## Review disposition (optional)
+
+| ID | Severity | Finding | Decision | Change |
+|---|---|---|---|---|
+
+## Sources
+
+- <path or URL> — <what it shows> (checked <YYYY-MM-DD>)
