@@ -113,8 +113,9 @@ and the review offer when section 10 applies. Make an HTML page only when the us
 
 ## 12. Exit
 
-- A clear request to implement an identified change ends the mode, except under section 1.1. Do the
-  change in the same turn, under the repo's normal rules, and say what you changed.
+- A clear request to implement an identified change ends the mode, except under section 1.1. Before
+  the first edit, tell the user in one line that you are leaving exploration mode and what you will
+  change. Make the change in the same turn under the repo's rules. Report what changed.
 - Approval of a proposal ("I like option B") is not a request to implement. Record it as a decision and
   ask what comes next.
 - If the scope of the request is not clear, ask once.

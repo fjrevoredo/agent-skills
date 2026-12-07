@@ -128,7 +128,8 @@ You: [reads the relevant code and docs]
 ```
 User: ok, sounds good, do the changes
 
-You: [changes src/auth/session.ts as P1 describes, under the repo's normal rules]
+You: I'm leaving exploration mode to apply P1 in src/auth/session.ts.
+     [changes src/auth/session.ts as P1 describes, under the repo's normal rules]
      Done: P1 is in src/auth/session.ts. I recorded D2 = P1 in the doc.
 ```
 

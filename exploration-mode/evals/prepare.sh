@@ -19,10 +19,11 @@ src="$here/fixtures/$1"
 mkdir -p "$2"
 cp -R "$src/." "$2/"
 cd "$2"
-export GIT_AUTHOR_NAME=eval GIT_AUTHOR_EMAIL=eval@example.invalid
-export GIT_COMMITTER_NAME=eval GIT_COMMITTER_EMAIL=eval@example.invalid
 git init -q
 git config core.autocrlf false
+git config user.name eval
+git config user.email eval@example.invalid
+git config commit.gpgsign false
 git add -A
 git commit -qm "fixture: $1"
 if [ -n "$3" ]; then
