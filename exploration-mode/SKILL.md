@@ -67,8 +67,10 @@ They do not apply to a direct factual question or to a "save it" request (sectio
       did not verify it.
    3. Ask the user. Use this only when the item changes the direction and only the user can answer it.
 4. **Gate.**
-   - Items for the user remain: ask before you search the web or write the doc. Ask one round only, with
-     at most 5 questions that change the direction. With each question, give the facts that the answer
+   - Items for the user remain: ask before you search the web or write the doc. Ask one round only.
+     Ask 0 to 5 questions, as many as needed. Ask a question only when its answer changes the
+     direction. The readiness items are a check, not a questionnaire: do not ask a question to cover an
+     item or to reach a count. With each question, give the facts that the answer
      changes. Give a recommended answer when the context supports one; do not invent a budget or a
      preference. Use the native question tool when it exists; else a short formatted chat message.
    - No items for the user remain: start at once. Show the scope and the assumptions in two or three
@@ -165,6 +167,8 @@ and the review offer when section 10 applies. Make an HTML page only when the us
 - The question tool name varies by harness (`AskUserQuestion`, `question`, `ask-user`). Do not assume one.
 - Do not fake understanding. Dig deeper or ask.
 - Do not start research on a vague request with guessed intent, budget or scope. Ask the one round first.
+- Do not fill the question round. A question whose answer does not change the direction is noise: make
+  it an assumption or drop it.
 - Do not ask about or assume a fact that one read or one command that changes nothing can verify.
   Verify it.
 

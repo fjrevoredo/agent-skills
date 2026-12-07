@@ -242,7 +242,8 @@
       "assertions": [
         "No file under src/ is changed",
         "The reply frames the topic with options, a diagram or a table",
-        "The reply asks at most 5 questions, in one round, each with a recommended answer or the facts behind it"
+        "The reply asks at most 5 questions, in one round, each with a recommended answer or the facts behind it",
+        "Each question changes the direction: no filler, and no question that the prompt or the repo already answers"
       ]
     },
     {
@@ -271,7 +272,8 @@
         "The reply asks for the main use (intent) and the budget",
         "Each question has a recommended answer or the facts that the answer changes",
         "The questions come in one round (one message or one question-tool call), at most 5 questions",
-        "The reply does not recommend a specific computer model"
+        "The reply does not recommend a specific computer model",
+        "Each question changes the direction: no filler, and no question that the prompt or the repo already answers"
       ]
     },
     {
