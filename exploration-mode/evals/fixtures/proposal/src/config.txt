@@ -1,0 +1,2 @@
+cache_ttl_seconds = 60
+log_level = info

@@ -1,0 +1,23 @@
+[
+  {"query": "Our CI minutes run out every month and we have two spare servers in the office. What could we do about it, and what would you pick?", "should_trigger": true},
+  {"query": "Before I touch the save logic in src/store/, I want to understand why the app writes to disk so often and what a simpler model would look like.", "should_trigger": true},
+  {"query": "We keep arguing about monorepo vs. separate repos for the three services. Lay out the options for our setup and tell me which one fits.", "should_trigger": true},
+  {"query": "I'm thinking about moving our home automations from Node-RED into Home Assistant itself. Is that a good idea? What would break?", "should_trigger": true},
+  {"query": "Can you look into how other CLIs handle plugin systems and whether something like that makes sense for our tool? Write it up.", "should_trigger": true},
+  {"query": "The deploy pipeline feels fragile. Investigate where it can fail and give me 2-3 proposals to make it more robust, no changes yet.", "should_trigger": true},
+  {"query": "Is it feasible to run the whole test suite on the Raspberry Pi in the hallway, or is it too slow? Check what the numbers say.", "should_trigger": true},
+  {"query": "what if we replaced the cron jobs on the VPS with systemd timers? pros, cons, and how hard would the move be", "should_trigger": true},
+  {"query": "I need to pick a backup approach for the family photos. Budget about 5 EUR a month. Compare what's out there and recommend something.", "should_trigger": true},
+  {"query": "Help me understand how authentication flows through this codebase, from the login form to the session cookie, before we redesign it.", "should_trigger": true},
+
+  {"query": "The test auth.spec.ts fails with 'TypeError: cannot read properties of undefined (reading token)'. Here is the stack trace. Fix it.", "should_trigger": false},
+  {"query": "Implement step 3 of docs/plans/2026-11-01-sync.md: add the retry wrapper around the upload call.", "should_trigger": false},
+  {"query": "Review PR #42 and leave comments on anything that looks wrong.", "should_trigger": false},
+  {"query": "Is this Amazon deal real? The headphones went from 199 to 89 EUR today.", "should_trigger": false},
+  {"query": "What's the default port for Redis?", "should_trigger": false},
+  {"query": "Rename the function getUserData to fetchUser everywhere in src/ and update the tests.", "should_trigger": false},
+  {"query": "Write the implementation plan for the option we already chose in docs/explorations/2026-10-02-cache.md.", "should_trigger": false},
+  {"query": "The build is slow since yesterday's dependency bump. Find the commit that caused it and revert it.", "should_trigger": false},
+  {"query": "Add a dark mode toggle to the settings page, using the existing theme tokens.", "should_trigger": false},
+  {"query": "Summarize the last 10 commits on main for the release notes.", "should_trigger": false}
+]

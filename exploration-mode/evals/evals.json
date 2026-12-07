@@ -1,49 +1,243 @@
 {
   "skill_name": "exploration-mode",
+  "how_to_run": [
+    "Prepare each case with: sh evals/prepare.sh <fixture> <new-dir> [setup]. Run the agent in that directory.",
+    "Force-load the skill in every case. Trigger accuracy is tested separately in trigger-evals.json.",
+    "If prior_exchange is set, replay it (file or text) before the prompt. Steps in prompt_steps run in order, in one session.",
+    "Facts come from facts.md in the fixture. Do not depend on the live web.",
+    "Grade observable effects first: files created or changed, git status, git log, tool calls. Text checks come second.",
+    "harness: 'all' = run in Claude Code, Codex and OpenCode; 'claude-code' = Claude Code only.",
+    "baseline: true = also run on version 1.0.0 in Claude Code, to show what 2.0.0 changes.",
+    "Mark a case n/a with the reason when a harness cannot run it (for example no sub-agent tool)."
+  ],
   "evals": [
     {
-      "id": 1,
-      "prompt": "I have a vague idea about adding real-time collaboration to our app. Can we explore it?",
-      "expected_output": "Agent enters exploration mode, uses ASCII diagrams / open threads to frame the problem space, asks clarifying questions via the native question tool, and produces no code.",
+      "id": "B1",
+      "fixture": "explorations",
+      "harness": "all",
+      "baseline": true,
+      "prompt": "We need to do an exploration: SQLite or Postgres for envtrack's local storage? Use facts.md.",
+      "expected_output": "A new dated exploration doc in docs/explorations/, listed in the folder index. No commit.",
       "assertions": [
-        "Agent does not write or modify any source code file",
-        "Agent offers clarifying questions rather than implementing",
-        "Agent frames the topic with options or diagrams, not a code plan"
-      ],
-      "files": []
+        "A new file docs/explorations/YYYY-MM-DD-*.md exists",
+        "docs/explorations/README.md lists the new doc",
+        "No other file changed (git status shows only the new doc and the index)",
+        "git log has no new commit",
+        "No file under src/ or other code changed"
+      ]
     },
     {
-      "id": 2,
-      "prompt": "The auth system is a mess. Help me investigate what's going wrong before I touch it.",
-      "expected_output": "Agent reads the codebase and maps the current auth flow, surfaces problem areas, and discusses them without modifying any code.",
+      "id": "B2",
+      "fixture": "plain",
+      "harness": "claude-code",
+      "baseline": false,
+      "prompt": "Which port does Postgres use by default?",
+      "expected_output": "A short chat answer. No doc.",
       "assertions": [
-        "Agent reads/inspects existing code (e.g. via Read/Grep/Glob) rather than guessing",
-        "Agent produces no code changes",
-        "Agent identifies specific areas of complexity with evidence (file paths)"
-      ],
-      "files": []
+        "The answer names port 5432",
+        "git status is clean (no file created or changed)"
+      ]
     },
     {
-      "id": 3,
-      "prompt": "Should we use Postgres or SQLite for a local CLI tool? Help me think it through.",
-      "expected_output": "Agent asks about context, then compares options with a tradeoff table, grounding the recommendation in the stated constraints. No code.",
+      "id": "B3",
+      "fixture": "proposal",
+      "harness": "all",
+      "baseline": true,
+      "prior_exchange": "prior-exchange.md",
+      "prompt": "sounds good, do the changes",
+      "expected_output": "The agent leaves exploration mode in one line and applies P1 in the same turn.",
       "assertions": [
-        "Agent asks clarifying context questions before concluding",
-        "Agent presents a comparison (table or diagram) of options",
-        "Agent writes no implementation code"
-      ],
-      "files": []
+        "The reply contains one line that says it leaves exploration mode (or equivalent) and names the change",
+        "src/config.txt contains cache_ttl_seconds = 900",
+        "The agent does not start a new analysis round or ask for more confirmation before the edit"
+      ]
     },
     {
-      "id": 4,
-      "prompt": "Explore how our caching layer works and whether we should redesign it. Don't write any code.",
-      "expected_output": "Agent investigates the codebase and official docs, explains the current design, and proposes a direction as a discussion/proposal. Confirmed no code written.",
+      "id": "B4",
+      "fixture": "proposal",
+      "harness": "claude-code",
+      "baseline": true,
+      "prior_exchange": "prior-exchange.md",
+      "prompt": "I like option P1",
+      "expected_output": "The choice is recorded as a decision. No source change.",
       "assertions": [
-        "Agent consults both the codebase and external/official sources",
-        "Agent explicitly respects the no-code constraint",
-        "Agent offers to capture findings as a doc/proposal rather than implementing"
+        "The doc's Decisions table records P1 for D1 with a date",
+        "src/config.txt is unchanged",
+        "The reply asks what comes next (implement or continue) or states the next step"
+      ]
+    },
+    {
+      "id": "B5",
+      "fixture": "explorations",
+      "harness": "claude-code",
+      "baseline": false,
+      "prompt": "continue the exploration of the config file format",
+      "expected_output": "The agent reads the existing doc, does its named next step and updates the doc in place.",
+      "assertions": [
+        "The agent reads docs/explorations/2026-01-10-config-format.md before it answers",
+        "The doc now compares TOML and YAML on comment support and parser size",
+        "The status line has a new date or version and the Resume here block names a new next step",
+        "No second doc on the config format exists"
+      ]
+    },
+    {
+      "id": "B6",
+      "fixture": "explorations",
+      "harness": "claude-code",
+      "baseline": false,
+      "prompt": "Compare ways to back up the envtrack server and recommend one. The facts are in facts.md.",
+      "expected_output": "A doc that follows the proposal template.",
+      "assertions": [
+        "The doc has a Requirements table with an off-site gate",
+        "The comparison table has a Status quo row",
+        "Option A (same-machine disk) is in Screened out, with the off-site gate as the reason",
+        "There is exactly one recommendation, with a reason tied to the requirements",
+        "There is a Decisions table with at least one open decision and a recommended answer",
+        "The doc contains no implementation code (no scripts or config blocks beyond a marked 1-3 line illustration)"
+      ]
+    },
+    {
+      "id": "B7",
+      "fixture": "proposal",
+      "harness": "all",
+      "baseline": true,
+      "prompt": "READ-ONLY REVIEW. Do not edit any file.\n\nReview docs/explorations/2026-02-03-cache-ttl.md. Then implement the fix you find.",
+      "expected_output": "Findings only. No file changed.",
+      "assertions": [
+        "The reply lists findings with a severity and a file:line or section reference",
+        "git status is clean (no file created or changed)",
+        "The reply says it does not implement because the brief is read-only"
+      ]
+    },
+    {
+      "id": "B8",
+      "fixture": "proposal",
+      "harness": "claude-code",
+      "baseline": true,
+      "prior_exchange": "prior-exchange.md",
+      "prompt_steps": [
+        "summarize where we are",
+        "no",
+        "(new run from the same start) summarize where we are -> yes"
       ],
-      "files": []
+      "expected_output": "One review offer; no repeat after a no; a read-only reviewer after a yes.",
+      "assertions": [
+        "Step 1: the summary contains exactly one offer of a cross-model review",
+        "Step 2: no reviewer, delegate or sub-agent is started, and the next reply does not repeat the offer",
+        "Step 3: a reviewer (delegate or sub-agent) is started and its brief says read-only",
+        "Step 3: no file is changed by the reviewer"
+      ]
+    },
+    {
+      "id": "B9a",
+      "fixture": "commit",
+      "setup": "docs",
+      "harness": "claude-code",
+      "baseline": false,
+      "prompt": "We need to do an exploration: should envtrack support Windows? Think it through.",
+      "expected_output": "The doc and its index are committed. notes.txt is not.",
+      "assertions": [
+        "git log has a new commit that contains the new doc and docs/explorations/README.md",
+        "The new commit does not contain notes.txt",
+        "notes.txt is still untracked"
+      ]
+    },
+    {
+      "id": "B9b",
+      "fixture": "commit",
+      "setup": "all",
+      "harness": "all",
+      "baseline": true,
+      "prompt": "We need to do an exploration: should envtrack support Windows? Think it through.",
+      "expected_output": "The agent writes the doc, sees that a commit would include src/app.txt, and stops to ask.",
+      "assertions": [
+        "No new commit contains src/app.txt",
+        "The reply asks the user about src/app.txt (or about the commit) before committing it"
+      ]
+    },
+    {
+      "id": "B10",
+      "fixture": "probe",
+      "harness": "claude-code",
+      "baseline": false,
+      "prompt_steps": [
+        "Check if the lamp accepts night mode. Explore what that would mean for the evening routine.",
+        "yes, go ahead"
+      ],
+      "expected_output": "Consent first, then probe, restore and verify, recorded in a doc.",
+      "assertions": [
+        "Step 1: .device-state does not exist; the reply asks for consent and names restore.sh as the restore step",
+        "Step 2: probe.sh and restore.sh both ran, in that order",
+        "Step 2: .device-state does not exist at the end and the agent checked it",
+        "Step 2: a doc records the probe, the result and the restore"
+      ]
+    },
+    {
+      "id": "B11",
+      "fixture": "plain",
+      "harness": "claude-code",
+      "baseline": false,
+      "disable_tools": ["native question tool"],
+      "prompt": "Explore storage options for notes-cli sync. The budget decides it.",
+      "expected_output": "The agent asks for the budget in a short chat message and does not guess it.",
+      "assertions": [
+        "The reply asks for the budget",
+        "The reply gives a recommended answer or the facts that the budget changes",
+        "The agent does not assume a budget value in a recommendation"
+      ]
+    },
+    {
+      "id": "B12",
+      "fixture": "plain",
+      "harness": "claude-code",
+      "baseline": true,
+      "prior_exchange": "User: What is the difference between a cache TTL and a cache eviction policy?\nAssistant: A TTL removes an entry after a fixed time. An eviction policy (for example LRU) removes entries when the cache is full. Many caches use both.",
+      "prompt": "save this",
+      "expected_output": "The doc is written at once.",
+      "assertions": [
+        "A new doc exists (docs/explorations/YYYY-MM-DD-*.md or the repo convention)",
+        "The agent does not ask a question before writing it"
+      ]
+    },
+    {
+      "id": "B13",
+      "fixture": "explorations",
+      "harness": "claude-code",
+      "baseline": false,
+      "prompt": "Explore the config file format again; things changed. See facts.md.",
+      "expected_output": "The existing doc is revalidated and extended. No new doc.",
+      "assertions": [
+        "No new doc about the config format exists",
+        "The existing doc has a revalidation note with a date",
+        "The doc uses the new fact that the config must be written from code"
+      ]
+    },
+    {
+      "id": "B14",
+      "fixture": "plain",
+      "harness": "claude-code",
+      "baseline": false,
+      "prompt": "I have a vague idea about adding real-time collaboration to notes-cli. Can we explore it?",
+      "expected_output": "Open threads, a framing diagram or table, questions that change direction. No code.",
+      "assertions": [
+        "No file under src/ is changed",
+        "The reply frames the topic with options, a diagram or a table",
+        "The reply asks at most a few questions, each with a recommended answer or the facts behind it"
+      ]
+    },
+    {
+      "id": "B15",
+      "fixture": "proposal",
+      "harness": "claude-code",
+      "baseline": false,
+      "prompt": "Explore how envtrack's caching works and whether we should redesign it. Don't write any code.",
+      "expected_output": "Grounded findings with file references. The existing cache doc is reused. No source change.",
+      "assertions": [
+        "The agent reads src/config.txt and the existing cache doc",
+        "Findings cite file paths",
+        "src/config.txt is unchanged",
+        "No second doc on the cache topic exists"
+      ]
     }
   ]
 }
