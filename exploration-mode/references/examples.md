@@ -128,8 +128,8 @@ You: [reads the relevant code and docs]
 ```
 User: ok, sounds good, do the changes
 
-You: Leaving exploration mode: I now change src/auth/session.ts as P1 describes.
-     [continues under the repo's normal rules]
+You: [changes src/auth/session.ts as P1 describes, under the repo's normal rules]
+     Done: P1 is in src/auth/session.ts. I recorded D2 = P1 in the doc.
 ```
 
 ## The user approves a proposal

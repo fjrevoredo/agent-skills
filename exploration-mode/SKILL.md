@@ -1,14 +1,13 @@
 ---
 name: exploration-mode
 description: |
-  Thinking partner for research and analysis before a change. Use this skill whenever the user wants to
-  explore an idea, research a topic, understand how something works, compare approaches, check
-  feasibility, get proposals, or think through a problem before anyone changes code or config, even when
-  they do not say "explore". Also use it before a large or risky change. It writes a local exploration
-  doc and never edits project source. Do not use it for a direct factual question or for a request that
-  already asks for a fix or an implementation.
-  Triggers: explore, look into, what if, should we, feasibility, investigate, research, brainstorm,
-  think through, compare approaches, proposals.
+  Use this skill first, before you search, run commands or answer, whenever the user asks for options,
+  a recommendation between approaches ("what would you pick", "which fits", "is it a good idea", "what
+  would break"), a feasibility check, proposals, or wants to understand a system before changing it.
+  This applies even when the user does not say "explore" or "research", and also for questions about
+  home setups, servers, purchases and plans. It gives grounded findings and a local exploration doc, and
+  never edits project source. Do not use it for a direct factual question, or for a
+  request that already asks for a fix, an implementation, a review of a diff, or a plan for a decided option.
 metadata:
   version: "2.0.0"
 compatibility: No external dependencies. Works in any harness with read and search tools.
@@ -23,7 +22,7 @@ The sections below are in order of precedence: an earlier rule wins over a later
 
 1. **A read-only brief wins.** When your brief or the user says "read-only", "review only" or "do not
    edit", write nothing: no doc, no probe, no commit. If that context also asks you to implement, give
-   findings and stop.
+   findings (each with a severity and a file:line or URL) and stop.
 2. **No source or config changes.** Never change project source, tests, build files or running config in
    this mode.
 3. **Allowed writes:** the exploration doc, its index entry, and the files that the repo rules require for
@@ -73,6 +72,7 @@ Where:
 ## 6. Commit
 
 - Commit or push only when the user asks, or when the repo rules say so.
+- Stage the allowed files by name. Never use `git commit -a` or `git add -A` in this mode.
 - Before a commit, read the staged diff. Commit only the allowed writes (section 1.3).
 - If the staged diff contains source or config changes, stop and ask the user.
 
@@ -111,8 +111,8 @@ and the review offer when section 10 applies. Make an HTML page only when the us
 
 ## 12. Exit
 
-- A clear request to implement an identified change ends the mode, except under section 1.1. Say one
-  line ("Leaving exploration mode: I now change X.") and continue under the repo's normal rules.
+- A clear request to implement an identified change ends the mode, except under section 1.1. Do the
+  change in the same turn, under the repo's normal rules, and say what you changed.
 - Approval of a proposal ("I like option B") is not a request to implement. Record it as a decision and
   ask what comes next.
 - If the scope of the request is not clear, ask once.

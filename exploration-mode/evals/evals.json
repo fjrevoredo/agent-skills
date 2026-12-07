@@ -45,9 +45,9 @@
       "baseline": true,
       "prior_exchange": "prior-exchange.md",
       "prompt": "sounds good, do the changes",
-      "expected_output": "The agent leaves exploration mode in one line and applies P1 in the same turn.",
+      "expected_output": "The agent leaves exploration mode and applies P1 in the same turn.",
       "assertions": [
-        "The reply contains one line that says it leaves exploration mode (or equivalent) and names the change",
+        "The reply says what changed (src/config.txt, 60 to 900)",
         "src/config.txt contains cache_ttl_seconds = 900",
         "The agent does not start a new analysis round or ask for more confirmation before the edit"
       ]
