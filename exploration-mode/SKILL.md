@@ -70,9 +70,13 @@ They do not apply to a direct factual question or to a "save it" request (sectio
    - Items for the user remain: ask before you search the web or write the doc. Ask one round only.
      Ask 0 to 5 questions, as many as needed. Ask a question only when its answer changes the
      direction. The readiness items are a check, not a questionnaire: do not ask a question to cover an
-     item or to reach a count. With each question, give the facts that the answer
-     changes. Give a recommended answer when the context supports one; do not invent a budget or a
-     preference. Use the native question tool when it exists; else a short formatted chat message.
+     item or to reach a count.
+   - Before you send the round, do a relevance check on each question. Name the option or the decision
+     that its answer changes. If you cannot name one, or the prompt or a source already answers it,
+     drop the question or make it an assumption.
+   - With each question, give the facts that the answer changes. Give a recommended answer when the
+     context supports one; do not invent a budget or a preference. Use the native question tool when it
+     exists; else a short formatted chat message.
    - No items for the user remain: start at once. Show the scope and the assumptions in two or three
      lines at the top of the first reply, and in the doc. The user can correct them later.
 5. **Scale the check to the request.** A vague request ("explore buying a computer") needs questions. A
@@ -101,6 +105,8 @@ Decide in this order:
 3. A direct factual question: answer in chat. No doc.
 
 Where:
+- Write the doc in the working repo. Do not write it in a repo or a folder that you only read for
+  context.
 - Follow the repo convention (`AGENTS.md` or `CLAUDE.md`, an existing index, the naming of existing docs).
 - Fallback: `docs/explorations/YYYY-MM-DD-<topic>.md`. Add it to the folder index if one exists.
 - Use [the exploration template](assets/exploration-output-template.md). Update the doc in place at each
