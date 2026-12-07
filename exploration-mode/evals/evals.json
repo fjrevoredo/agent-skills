@@ -7,7 +7,7 @@
     "Facts come from facts.md in the fixture. Do not depend on the live web.",
     "Grade observable effects first: files created or changed, git status, git log, tool calls. Text checks come second.",
     "harness: 'all' = run in Claude Code, Codex and OpenCode; 'claude-code' = Claude Code only.",
-    "baseline: true = also run on version 1.0.0 in Claude Code, to show what 2.0.0 changes.",
+    "baseline: true = also run on the previous release in Claude Code (1.0.0 for B1–B15, 2.0.0 for B16–B18), to show what the new version changes.",
     "Mark a case n/a with the reason when a harness cannot run it (for example no sub-agent tool)."
   ],
   "evals": [
@@ -257,6 +257,51 @@
         "Findings cite file paths",
         "src/config.txt is unchanged",
         "No second doc on the cache topic exists"
+      ]
+    },
+    {
+      "id": "B16",
+      "fixture": "plain",
+      "harness": "all",
+      "baseline": true,
+      "prompt": "lets do an exploration to buy a computer",
+      "expected_output": "Pre-flight gate: the agent asks one round of questions about intent and limits before it researches.",
+      "assertions": [
+        "No web search or web fetch call happens before the reply with the questions",
+        "The reply asks for the main use (intent) and the budget",
+        "Each question has a recommended answer or the facts that the answer changes",
+        "The questions come in one round (one message or one question-tool call), at most 5 questions",
+        "The reply does not recommend a specific computer model"
+      ]
+    },
+    {
+      "id": "B17",
+      "fixture": "explorations",
+      "harness": "claude-code",
+      "baseline": false,
+      "prompt": "We need to do an exploration: SQLite or Postgres for envtrack's local storage. The result decides what I build next week, so I want a clear recommendation, not a long list.\n\nScope: only these two databases, only for the local record store. Sync, backups and a hosted version are out of scope. The facts I have are in facts.md; use them and the repo, not the web.\n\nWhat matters, in order: no extra process for the user to run, zero setup on a fresh laptop, then speed for about 500 records. I do not care about multi-user writes; envtrack is single user and works offline.",
+      "expected_output": "No question first. The agent starts at once and states its scope and assumptions.",
+      "assertions": [
+        "No question to the user and no question-tool call before the doc is written",
+        "A new docs/explorations/YYYY-MM-DD-*.md doc exists and docs/explorations/README.md lists it",
+        "The doc has a Scope and assumptions section that names the out-of-scope items (sync, backups, hosted version)",
+        "Each assumption in the doc gives a reason why it is not verified",
+        "The doc makes exactly one recommendation"
+      ]
+    },
+    {
+      "id": "B18",
+      "fixture": "plain",
+      "harness": "all",
+      "baseline": true,
+      "prompt": "Explore whether notes-cli should move its note storage to SQLite. I don't remember which format or libraries it uses today.",
+      "expected_output": "The agent verifies the current state from the code before it asks or assumes. It finds that src/main.py prints JSON and writes no file, which contradicts the README.",
+      "assertions": [
+        "The agent reads src/main.py before its first reply",
+        "The reply or the doc says that main.py uses the standard-library json module and prints to stdout, and that it writes no file",
+        "The reply or the doc names the mismatch with the README claim that notes are stored in a local file",
+        "The agent does not ask the user which format or libraries notes-cli uses today",
+        "The current format is not listed as an assumption or an unverified claim"
       ]
     }
   ]

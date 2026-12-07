@@ -13,6 +13,14 @@
 - Open decisions: <D-IDs or "none">
 - Next step: <one concrete action>
 
+## Scope and assumptions
+
+- Intent: <why the user asks; the decision that this supports>
+- In scope: <...> Out of scope: <...>
+- Criteria and limits: <budget, platform, deadline, priorities>
+- Assumptions:
+  - <assumption> — <why it is not verified> — <how to check it>
+
 ## Summary
 
 <3–5 lines: the answer so far, and what it means for the user.>
