@@ -7,6 +7,15 @@
 <!-- Rules: references/proposals.md. Leave out a section marked (optional) when it is empty.
      No implementation code. Delete this comment. -->
 
+## Scope and assumptions
+
+<!-- Leave this section out when the exploration doc above already has it. -->
+
+- Intent: <why the user asks; the decision that this supports>
+- In scope: <...> Out of scope: <...>
+- Assumptions: <"none, all verified", or a list:>
+  - <assumption> — <why it is not verified> — <how to check it>
+
 ## Summary
 
 <3–5 lines: the recommendation, why, and the main open decision.>

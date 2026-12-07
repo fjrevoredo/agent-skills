@@ -9,7 +9,7 @@ description: |
   never edits project source. Do not use it for a direct factual question, or for a
   request that already asks for a fix, an implementation, a review of a diff, or a plan for a decided option.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 compatibility: No external dependencies. Works in any harness with read and search tools.
 ---
 
@@ -44,14 +44,55 @@ The sections below are in order of precedence: an earlier rule wins over a later
 - Visual. Use a diagram or a table when it explains faster than prose. Models: [examples](references/examples.md).
 - Honest. Say what you do not know. Challenge assumptions, also your own.
 
-## 4. Entry
+## 4. Entry and pre-flight
 
-- When earlier work can exist, search the repo's exploration and plan folders and their index first.
-- If a doc on the same topic exists, reuse it: check its claims against the current state, add a
-  revalidation note, then extend it. Do not start a second doc.
-- Ask only questions that change the direction or a decision, and only when the repo or the sources
-  cannot answer them. Use the native question tool when it exists; else a short formatted chat message.
-  Give the facts and a recommended answer with each question.
+Do these steps before the first research step of an exploration. They are not a plan: keep them short.
+They do not apply to a direct factual question or to a "save it" request (section 5, items 1 and 3).
+
+1. **Earlier work.** When earlier work can exist, search the repo's exploration and plan folders and
+   their index. If a doc on the same topic exists, reuse it: check its claims against the current state,
+   add a revalidation note, then extend it. Do not start a second doc.
+2. **Readiness check.** Make sure that you know how to do this exploration. Check these items:
+   - Intent: why the user asks, and which decision the result supports.
+   - Scope: what is in, what is out, and how deep to go.
+   - Criteria and limits: the constraints and priorities that change the answer (budget, region,
+     platform, deadline).
+   - User context: facts that only the user has (current setup, preferences, earlier attempts).
+   - Means: the tools, access and sources that the work needs.
+3. **Close each open item.** Use the first step that closes it:
+   1. Verify it. If a local read, a repo search or a command that changes nothing can answer it, do
+      that now.
+   2. Assume it. Step 1 cannot answer it: only the user knows, or the check is blocked or too costly. If
+      a wrong guess does not change the direction, write it as an assumption. Give the reason why you
+      did not verify it.
+   3. Ask the user. Use this only when the item changes the direction and only the user can answer it.
+4. **Gate.**
+   - Items for the user remain: ask before you search the web or write the doc. Ask one round only.
+     Ask 0 to 5 questions, as many as needed. Ask a question only when its answer changes the
+     direction. The readiness items are a check, not a questionnaire: do not ask a question to cover an
+     item or to reach a count.
+   - Before you send the round, do a relevance check on each question. Name the option or the decision
+     that its answer changes. If you cannot name one, or the prompt or a source already answers it,
+     drop the question or make it an assumption.
+   - With each question, give the facts that the answer changes. Give a recommended answer when the
+     context supports one; do not invent a budget or a preference. Use the native question tool when it
+     exists; else a short formatted chat message.
+   - No items for the user remain: start at once. Show the scope and the assumptions in two or three
+     lines at the top of the first reply, and in the doc. The user can correct them later.
+5. **Scale the check to the request.** A vague request ("explore buying a computer") needs questions. A
+   detailed request needs only checks and stated assumptions. Do not ask what the request already says.
+
+During the work:
+- **Pull the thread first.** When a new gap opens, read, search or test before you ask.
+- Come back to the user only with a real question or a wall. A real question changes the direction, and
+  only the user can answer it.
+- A wall is one of these: a fact that decides the direction is still blocked after two source attempts
+  (section 8); access is missing; a probe needs consent (section 2). A failed source for a minor fact is
+  not a wall: report the gap and move on.
+- Say what you tried.
+- **"Unverified" needs a reason.** Each assumption or unverified claim in the doc says why you did not
+  check it (for example "needs a write probe", "needs paid access", "only the user knows"). If a cheap
+  check that changes nothing exists, do it instead.
 
 ## 5. Capture
 
@@ -64,6 +105,8 @@ Decide in this order:
 3. A direct factual question: answer in chat. No doc.
 
 Where:
+- Write the doc in the working repo. Do not write it in a repo or a folder that you only read for
+  context.
 - Follow the repo convention (`AGENTS.md` or `CLAUDE.md`, an existing index, the naming of existing docs).
 - Fallback: `docs/explorations/YYYY-MM-DD-<topic>.md`. Add it to the folder index if one exists.
 - Use [the exploration template](assets/exploration-output-template.md). Update the doc in place at each
@@ -129,10 +172,16 @@ and the review offer when section 10 applies. Make an HTML page only when the us
 - Do not start a second doc on the same topic. Extend the first one.
 - The question tool name varies by harness (`AskUserQuestion`, `question`, `ask-user`). Do not assume one.
 - Do not fake understanding. Dig deeper or ask.
+- Do not start research on a vague request with guessed intent, budget or scope. Ask the one round first.
+- Do not fill the question round. A question whose answer does not change the direction is noise: make
+  it an assumption or drop it.
+- Do not ask about or assume a fact that one read or one command that changes nothing can verify.
+  Verify it.
 
 ## Check before you end a round
 
 - Did I write only allowed files (section 1)?
 - Is the doc current, with its status line and "Resume here" block?
 - Did I cite a source for each claim that decides something?
+- Is each assumption and unverified claim verified now, or does it give a reason?
 - Did I end with a summary and the open decisions?
