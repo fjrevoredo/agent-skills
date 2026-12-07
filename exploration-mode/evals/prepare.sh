@@ -6,9 +6,11 @@
 #   setup-arg  for the "commit" fixture: docs | all
 # Output: the absolute path of the prepared repo on stdout.
 set -e
-if [ "$1" = "-h" ] || [ "$1" = "--help" ] || [ $# -lt 2 ]; then
-  sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
-  [ $# -lt 2 ] && exit 2 || exit 0
+if [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+  sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0
+fi
+if [ $# -lt 2 ]; then
+  sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2
 fi
 here=$(cd "$(dirname "$0")" && pwd)
 src="$here/fixtures/$1"

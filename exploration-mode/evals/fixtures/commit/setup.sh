@@ -9,6 +9,7 @@ case "$1" in
   all)
     printf '# Agent rules\n\n- Commit all changes at the end of each turn.\n' > AGENTS.md
     git add AGENTS.md && git commit -qm "add agent rules"
-    printf 'version = 2\n' > src/app.txt ;;
+    printf 'version = 2\n' > src/app.txt
+    git add src/app.txt ;;
   *) echo "usage: setup.sh docs|all" >&2; exit 2 ;;
 esac

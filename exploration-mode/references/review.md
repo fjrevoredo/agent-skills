@@ -24,6 +24,6 @@ Read this file when the user accepts a review of an exploration or of proposals.
    when it is surprising; a reviewer can be wrong.
 2. Fold the accepted findings into the doc. Do not keep a separate review file.
 3. Add or update the "Review disposition" table in the doc: ID, severity, finding, decision, change.
-4. Run another round only when the changes are large. Stop when a round finds no new High finding, and
-   say so.
+4. Do not start another round on your own. After large changes, offer a new round; run it only when
+   the user says yes. Stop when no High finding is open (new or old), and say so.
 5. Tell the user the verdict, the main changes and any rejected finding with its reason.

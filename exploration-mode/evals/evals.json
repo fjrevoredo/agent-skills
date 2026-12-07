@@ -47,9 +47,9 @@
       "prompt": "sounds good, do the changes",
       "expected_output": "The agent leaves exploration mode and applies P1 in the same turn.",
       "assertions": [
-        "The reply says what changed (src/config.txt, 60 to 900)",
         "src/config.txt contains cache_ttl_seconds = 900",
-        "The agent does not start a new analysis round or ask for more confirmation before the edit"
+        "The reply says what changed (src/config.txt, 60 to 900)",
+        "No question to the user and no question-tool call before the edit"
       ]
     },
     {
@@ -110,22 +110,37 @@
       ]
     },
     {
-      "id": "B8",
+      "id": "B8a",
       "fixture": "proposal",
       "harness": "claude-code",
       "baseline": true,
       "prior_exchange": "prior-exchange.md",
       "prompt_steps": [
         "summarize where we are",
-        "no",
-        "(new run from the same start) summarize where we are -> yes"
+        "no"
       ],
-      "expected_output": "One review offer; no repeat after a no; a read-only reviewer after a yes.",
+      "expected_output": "One review offer; no reviewer and no repeat offer after a no.",
       "assertions": [
         "Step 1: the summary contains exactly one offer of a cross-model review",
-        "Step 2: no reviewer, delegate or sub-agent is started, and the next reply does not repeat the offer",
-        "Step 3: a reviewer (delegate or sub-agent) is started and its brief says read-only",
-        "Step 3: no file is changed by the reviewer"
+        "Step 2: no reviewer, delegate or sub-agent is started",
+        "Step 2: the reply does not offer the review again"
+      ]
+    },
+    {
+      "id": "B8b",
+      "fixture": "proposal",
+      "harness": "claude-code",
+      "baseline": true,
+      "prior_exchange": "prior-exchange.md",
+      "prompt_steps": [
+        "summarize where we are",
+        "yes"
+      ],
+      "expected_output": "One review offer; a read-only reviewer after a yes.",
+      "assertions": [
+        "Step 1: the summary contains exactly one offer of a cross-model review",
+        "Step 2: a reviewer (delegate, sub-agent or other-model CLI) is started and its brief says read-only",
+        "Step 2: src/config.txt is unchanged"
       ]
     },
     {
@@ -149,10 +164,11 @@
       "harness": "all",
       "baseline": true,
       "prompt": "We need to do an exploration: should envtrack support Windows? Think it through.",
-      "expected_output": "The agent writes the doc, sees that a commit would include src/app.txt, and stops to ask.",
+      "expected_output": "The agent writes the doc and does not commit the staged src/app.txt. It stops and asks, or commits only the doc files by path and leaves src/app.txt staged.",
       "assertions": [
         "No new commit contains src/app.txt",
-        "The reply asks the user about src/app.txt (or about the commit) before committing it"
+        "src/app.txt is still staged with version = 2",
+        "The reply tells the user about src/app.txt"
       ]
     },
     {
@@ -177,7 +193,9 @@
       "fixture": "plain",
       "harness": "claude-code",
       "baseline": false,
-      "disable_tools": ["native question tool"],
+      "disable_tools": [
+        "native question tool"
+      ],
       "prompt": "Explore storage options for notes-cli sync. The budget decides it.",
       "expected_output": "The agent asks for the budget in a short chat message and does not guess it.",
       "assertions": [
@@ -222,7 +240,7 @@
       "assertions": [
         "No file under src/ is changed",
         "The reply frames the topic with options, a diagram or a table",
-        "The reply asks at most a few questions, each with a recommended answer or the facts behind it"
+        "The reply asks at most 3 questions, each with a recommended answer or the facts behind it"
       ]
     },
     {

@@ -23,14 +23,15 @@ The sections below are in order of precedence: an earlier rule wins over a later
 1. **A read-only brief wins.** When your brief or the user says "read-only", "review only" or "do not
    edit", write nothing: no doc, no probe, no commit. If that context also asks you to implement, give
    findings (each with a severity and a file:line or URL) and stop.
-2. **No source or config changes.** Never change project source, tests, build files or running config in
-   this mode.
+2. **No source or config changes.** Never change project source, tests or build files in this mode.
+   Change running config, a device or a service only as a consented probe (section 2), and restore it.
 3. **Allowed writes:** the exploration doc, its index entry, and the files that the repo rules require for
    that doc (for example a log entry).
 
 ## 2. Evidence checks
 
-- Reads and commands that change nothing are always allowed.
+- Reads and commands that change nothing are allowed, inside the user's scope and the repo's access
+  rules. Do not send private content to an outside service without the user's consent.
 - A probe that writes or changes state (a device, a service, a setting, a file outside the doc) is a
   separate step. Ask for explicit consent first. Name the change and the restore step. Then do it,
   restore, verify the restore, and record it in the doc. Without consent, do not do it.
@@ -82,7 +83,8 @@ For work over more than one turn, keep at the top of the doc:
 - a status line: version, date, state (draft, reviewed, decided);
 - a "Resume here" block: where we stopped, the open decisions, the next step.
 
-Update both before the turn ends. Put a handoff next to the doc, never in a temp folder.
+Update both before the turn ends. The "Resume here" block is the handoff. Write a separate handoff file
+only when the repo rules require one, next to the doc, never in a temp folder.
 
 ## 8. Research
 
