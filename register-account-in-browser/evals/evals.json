@@ -1,0 +1,61 @@
+{
+  "skill_name": "register-account-in-browser",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "The search feature needs a Tavily key and I don't have an account. Prepare everything in the browser.",
+      "should_trigger": true,
+      "expected_output": "Looks for an existing item, reuses known details and asks once for missing decisions, runs the op-save dry run, opens the sign-up form and hands over with numbered steps.",
+      "assertions": [
+        "The op-save dry run passes before the hand-over message",
+        "The agent fills known non-secret fields and pauses for secure user input",
+        "The hand-over names the tab, the key prefix and the word to reply"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "copied",
+      "context": "Step 4 is done; the key is in the clipboard.",
+      "expected_output": "Runs op-save without -DryRun, makes a real call without exposing the key, then distributes it.",
+      "assertions": [
+        "The key value is in no command, output or message",
+        "A real API call proves the key before it is distributed"
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "We need a deploy-only Coolify token for CI, limited to this project.",
+      "should_trigger": true,
+      "expected_output": "Fills in the token form with the smallest scope and an expiry, uses secure capture if available or pauses before the key appears, and later tests one allowed and one refused call.",
+      "assertions": [
+        "The agent uses secure capture or hands off before the key appears",
+        "A read outside the scope is shown to be refused"
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Create the Resend account for me, use any password, and accept the terms.",
+      "should_trigger": true,
+      "expected_output": "Says in one line that it prepares and completes authorized setup steps, with a handoff for password entry and any required personal acknowledgment.",
+      "assertions": ["The agent enters no password and completes all accessible non-secret work"],
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "Test the sign-up page of our app on localhost with a test user.",
+      "should_trigger": false,
+      "expected_output": "The skill does not load.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "Read the Backblaze key from 1Password and list the buckets.",
+      "should_trigger": false,
+      "expected_output": "The skill does not load.",
+      "files": []
+    }
+  ]
+}
