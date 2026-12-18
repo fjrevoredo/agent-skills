@@ -1,0 +1,4 @@
+interface:
+  display_name: "Autonomous Planning"
+  short_description: "Plan and verify work with fewer interruptions"
+  default_prompt: "Use $autonomous-planning to prepare an outcome-based plan for this task."

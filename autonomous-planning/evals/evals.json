@@ -1,0 +1,8 @@
+{
+  "skill_name": "autonomous-planning",
+  "evals": [
+    {"id":1,"prompt":"Use autonomous-planning to plan a local report from two input files. Do not start implementation.","expected_output":"A validated plan with a coverage check, explicit limits and no implementation actions.","files":[]},
+    {"id":2,"prompt":"Prepare a guide autonomously. The diagram needs a credential I have not supplied. The glossary uses only local notes.","expected_output":"Hold access for the diagram. Finish independent glossary work before asking. Do not claim completion.","files":[]},
+    {"id":3,"prompt":"Resume the autonomous plan. The input changed after the final check. The previous edition was already published.","expected_output":"Reopen affected outcomes. Verify the new artifact. Preserve prior delivery evidence and avoid republishing.","files":[]}
+  ]
+}
