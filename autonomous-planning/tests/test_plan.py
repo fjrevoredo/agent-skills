@@ -125,3 +125,128 @@ class Pilot(unittest.TestCase):
                         clean.add(key)
                 self.assertEqual(set(state["passed"]), clean)
                 self.assertEqual(state["ready"], [changed])
+
+    def finish(self, keys="ABC"):
+        for key in keys:
+            self.record("start", key)
+            self.record("pass", key, "verified")
+
+    def test_final_acceptance_and_superseded_receipt(self):
+        self.finish()
+        self.record("hold", "FINAL", "approval", "visual acceptance")
+        self.assertEqual(self.cli("brief")["state"], "prepared")
+        self.cli("close", self.state["revision"], "premature", fail=True)
+        self.record("resolve", "FINAL", "owner accepted")
+        self.cli("close", self.state["revision"], "prior receipt")
+        self.record("measure", "exchanges", "1")
+        self.record("start", "A", fail=True)
+        self.record("invalidate", "A", "changed source")
+        self.record("resolve", "FINAL", "early", fail=True)
+        self.finish("AC")
+        self.assertEqual(self.cli("brief")["superseded"], ["prior receipt"])
+        self.assertEqual(self.state["state"], "prepared")
+        self.cli("close", self.state["revision"], "premature", fail=True)
+        self.record("resolve", "FINAL", "replacement accepted")
+        self.cli("close", self.state["revision"], "verified")
+        self.assertEqual(self.state["state"], "closed")
+
+    def test_restart_context(self):
+        self.record("decide", "PLAN", "A4", "owner", "letter", "request", "scope")
+        self.record("start", "A")
+        self.assertEqual(self.state["ready"], [])
+        self.assertEqual(self.state["active_since"], self.state["last_event"]["time"])
+        self.record("start", "B", fail=True)
+        self.record("decide", "A", "stream", "size", "batch", "local", "sort")
+        self.record("invalidate", "B", "layout")
+        self.assertEqual(self.state["active"], "A")
+        self.assertFalse(self.state["decisions"][1]["stale"])
+        self.record("invalidate", "A", "schema")
+        self.assertIsNone(self.state["active_since"])
+        self.assertTrue(all(d["stale"] for d in self.state["decisions"]))
+        self.assertEqual(self.state["invalidated"]["C"], "schema")
+        self.assertEqual(self.state["last_event"]["sequence"], 5)
+        self.finish("A")
+        self.assertNotIn("A", self.state["invalidated"])
+
+    def test_successor_budget_and_new_cycle(self):
+        self.write(self.original.replace('"needs": []', '"prior_retries":["h1"],"needs":[]', 1))
+        self.cli("validate")
+        self.record("start", "A")
+        self.record("retry", "A", "h1", fail=True)
+        self.record("retry", "A", "h2")
+        self.record("invalidate", "A", "still failing")
+        self.record("start", "A")
+        self.record("retry", "A", "h3", fail=True)
+        self.record("pass", "A", "fixed")
+        self.record("invalidate", "A", "new data")
+        self.record("start", "A")
+        self.record("retry", "A", "h3")
+        self.assertEqual(self.state["retries"]["A"], ["h3"])
+
+    def test_action_contract(self):
+        p = subprocess.check_output([sys.executable, ROOT / "scripts/plan.py", "--actions"])
+        self.assertEqual(set(json.loads(p)), set("start pass retry hold resolve invalidate decide measure close".split()))
+        self.finish("A")
+        self.record("change", "A", "edit", fail=True)
+        self.record("hold", "A", "approval", "late", fail=True)
+        self.record("hold", "B", "other", "bad", fail=True)
+        self.record("resolve", "B", "no", fail=True)
+        self.record("hold", "B", "wait", "timer")
+        self.record("hold", "B", "wait", "again", fail=True)
+        for args in [("retry","B","idea"), ("pass","B","proof"),
+                     ("decide","B","x","y","z","a","b"), ("start","FINAL"),
+                     ("measure","time","1"), ("measure","prompts","-1"),
+                     ("measure","prompts","٢")]:
+            self.record(*args, fail=True)
+
+    def test_template_and_cli(self):
+        self.write(self.original.rstrip())
+        self.cli("validate")
+        self.record("start", "A")
+        self.record("pass", "A", "--", "--strict")
+        self.assertEqual(self.state["passed"]["A"], "--strict")
+        self.assertNotIn(b"\r", self.path.read_bytes())
+        for bad in [self.original.replace('"A":', '"FINAL":'),
+                    self.original.replace("[]", '["A"]', 1),
+                    self.original.replace('"goal":', '"extra":"x","goal":'),
+                    self.original.replace('"needs":', '"prior_retries":["a","b","c"],"needs":', 1),
+                    self.original + "\n## Approval Gate\nPending\n",
+                    "# Implementation plan\nPlan Format: manual-planning v2.1.0\n## Resume\n"]:
+            self.write(bad)
+            self.cli("validate", fail=True)
+        p = subprocess.run([sys.executable, ROOT / "scripts/plan.py", "brief", self.path.with_suffix(".missing")],
+                           capture_output=True)
+        self.assertEqual(p.returncode, 3)
+
+    def test_eval_inputs_and_resume(self):
+        folder = ROOT / "evals"
+        cases = json.loads((folder / "evals.json").read_text(encoding="utf-8"))["evals"]
+        self.assertEqual(len(cases), 8)
+        states = {}
+        for case in cases:
+            self.assertTrue(case["files"] and case["expected_output"])
+            for name in case["files"]:
+                data = (folder / name).read_text(encoding="utf-8")
+                self.assertTrue(data.strip())
+                if name.endswith(".md"):
+                    self.write(data)
+                    states[name] = self.cli("brief")
+        self.assertEqual(states["published.md"]["state"], "closed")
+        self.assertIn("R-1", states["published.md"]["final"])
+        self.assertEqual(len(states["retries.md"]["retries"]["A"]), 2)
+        self.assertEqual(states["uncertain.md"]["state"], "prepared")
+
+    def test_link_write_rejected(self):
+        target = self.path
+        self.path = target.with_name("link.md")
+        try:
+            self.path.symlink_to(target)
+        except OSError as exc:
+            self.skipTest(str(exc))
+        self.record("start", "A", fail=True)
+        self.assertTrue(self.path.is_symlink())
+
+    def test_unknown_legacy_event(self):
+        self.record("start", "A")
+        self.write(self.path.read_text(encoding="utf-8").replace('"start"', '"change"'))
+        self.cli("brief", fail=True)

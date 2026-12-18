@@ -6,7 +6,7 @@ description: |
   or supplies an Autonomous plan v1 file. Use for code and non-code deliverables. Leave ordinary
   plans and manual-planning files to their own workflow.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Autonomous planning
@@ -35,33 +35,47 @@ Aim for zero interruptions. Obey current instructions, target rules and tool per
    A planning-only request ends with the validated draft. A direct implementation request covers
    in-scope reversible local work without a second approval, subject to target rules.
 
+Use exactly goal, limits, authority, final_check (nonempty strings) and tasks (an ID map).
+Each task requires needs (an array of IDs), result and check (nonempty strings).
+Only prior_retries is optional. It lists up to two earlier repair hypotheses.
+IDs start with an ASCII letter and contain letters, digits, underscores or hyphens.
+Reserve PLAN for decisions and FINAL for closing holds. Put risks and fallbacks in limits or result.
+
 ## Run and resume
 
 Use Python 3.10+ (standard library) with [scripts/plan.py](scripts/plan.py) relative to this skill. Run from the target.
-Replace PLAN and REV with the path and latest revision from JSON output. Quote each text argument.
+Replace <SKILL_DIR> with this skill directory. Replace PLAN and REV with the path and latest revision from JSON output. Quote each text argument.
+Run the script with --actions alone for the argument order. Use -- before a value starting
+with a hyphen. For example, record PLAN REV pass A -- "--strict passed".
 Use one writer. Never edit ledger bullets manually. The checker never executes plan text.
 
 ~~~text
-python scripts/plan.py validate PLAN
-python scripts/plan.py brief PLAN
-python scripts/plan.py record PLAN REV start A
-python scripts/plan.py record PLAN REV decide A "Stream rows" "Memory cap" "Batch input" "Internal method allowed" "Revisit if sorting is required"
-python scripts/plan.py record PLAN REV pass A "Ordered IDs and all field values matched fixture B"
-python scripts/plan.py close PLAN REV "Final integrated check and artifact reference"
+python "<SKILL_DIR>/scripts/plan.py" validate PLAN
+python "<SKILL_DIR>/scripts/plan.py" brief PLAN
+python "<SKILL_DIR>/scripts/plan.py" record PLAN REV start A
+python "<SKILL_DIR>/scripts/plan.py" record PLAN REV decide A "Stream rows" "Memory cap" "Batch input" "Internal method allowed" "Revisit if sorting is required"
+python "<SKILL_DIR>/scripts/plan.py" record PLAN REV pass A "Ordered IDs and all field values matched fixture B"
+python "<SKILL_DIR>/scripts/plan.py" close PLAN REV "Final integrated check and artifact reference"
 ~~~
 
+Read last_event, active_since and invalidated in the brief. Reassess stale decisions before reuse.
 Read brief on entry and after a stale revision. Every write returns the updated brief.
 Compare the plan with actual files, running state and current authority. Never blindly repeat
 an uncertain effect. On conflict or corruption preserve evidence and recover the last known
 valid plan before writing. A partial edit needs inspection even if no event mentions it.
 
-- **continue** — Resume active work or start a ready ID. Check shared resources first. Prefer work
+- **continue** — Resume active work. Pass or hold it before starting another ID. Check shared resources first. Prefer work
   that resolves major uncertainty, then work that unlocks other outcomes. Keep going after each pass.
 - **blocked** — Recheck hold conditions. If no independent work remains, bundle necessary decisions.
   For a pure wait report the next check and deadline. Avoid asking the user to confirm elapsed time.
+- **prepared** — All task checks passed. Read held.FINAL and superseded. Preserve every receipt.
+  For a superseded local-only result, verify no delivery occurred and resolve FINAL with that evidence.
+  For a prior delivery, require acceptance or replacement authority. Never infer it from the receipt.
+  Recheck the final artifact before resolving. Record resolve FINAL with evidence. Never resend.
 - **verify** — Clean up only your own temporary artifacts. Compare the deliverable with the original
   request. Run final_check after the last edit. Confirm named tests exist. For a regression, demonstrate
-  failure before the fix and success after it when feasible. Close only with current evidence.
+  failure before the fix and success after it when feasible. If acceptance is required, record hold FINAL approval "what remains".
+  Close only with current evidence after all holds clear.
 - **closed** — Verify the actual artifact still matches. Report results, material choices, limitations
   and remaining operator actions. Distinguish prepared from released.
 
@@ -73,9 +87,9 @@ the revision returned by the preceding command. Keep evidence concise. Exclude s
 | Action and values | When to use it |
 |---|---|
 | start ID | Before working on a ready task |
-| decide ID choice rationale alternative basis revisit | Before dependent work relies on a material choice. Include evidence in rationale and the scope rule in basis. |
-| retry ID hypothesis | Before each repair after a failed check. Use a new hypothesis. After two failed repairs hold the route. |
-| hold ID kind reason | State the blocker, evidence, next check and fallback. Frees the active slot. |
+| decide ID choice rationale alternative basis revisit | Use PLAN for opening choices or the active ID for a material choice. Include evidence in rationale and the scope rule in basis. |
+| retry ID hypothesis | Before each repair after a failed check. Use a new hypothesis. After two failed repairs hold the route. Only reopening a passed task renews its budget. |
+| hold ID kind reason | State the blocker, evidence, next check and fallback. Use FINAL for closing requirements. A matching task hold frees the active slot. |
 | resolve ID evidence | After verifying that the blocker cleared. Start the task again. |
 | pass ID evidence | After observing the promised result and its check |
 | invalidate ID reason | Reopen a changed outcome and its consumers, including after closure |
@@ -101,8 +115,13 @@ preserved, hold that conversion for a decision. Continue independent documentati
 ## Gotchas
 
 - The contract freezes on the first event. For structural changes preserve the original, link a new
-  plan to its predecessor in limits, carry forward decisions and remaining budgets, and revalidate
-  affected results. Do not reset retries by renaming work. Stay within existing authority.
+  plan to its predecessor and revision in limits. Map unfinished work to successor IDs.
+  Copy each unfinished task's retries list into prior_retries before recording. Verify the brief
+  against the predecessor. Record still-applicable decisions with decide PLAN and cite the source
+  sequence in basis. Restore unresolved holds, including FINAL. Revalidate affected results.
+  Mapping and completeness require manual comparison. The checker enforces the declared budget. Do not reset retries by renaming work. Stay within existing authority.
+- An older change event had no effect. If replay rejects one, preserve the original, reconstruct
+  a successor from verified evidence and recheck all affected work. Never discard unknown events.
 - After implementation or check changes invalidate affected tasks before continuing. For uncertain
   impact invalidate all roots. Rerun integrated checks. File drift is not detected automatically.
 - This pilot prepares local results. Stop before consequential external effects. If a past delivery

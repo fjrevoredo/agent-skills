@@ -19,7 +19,7 @@ KINDS = {"decision", "access", "approval", "wait"}
 FIELDS = {
     "start": "id", "pass": "id evidence", "retry": "id hypothesis",
     "hold": "id kind reason", "resolve": "id evidence",
-    "invalidate": "id reason", "change": "id reason",
+    "invalidate": "id reason",
     "decide": "id choice rationale alternative basis revisit",
     "measure": "metric value", "close": "evidence",
 }
@@ -45,6 +45,8 @@ def check_fields(obj, names):
 
 
 def parse(text):
+    if text.endswith(LEDGER.rstrip()):
+        text += "\n"
     require(text.startswith(HEADER) and text.count(LEDGER) == 1, "use the autonomous v1 template")
     raw, tail = text[len(HEADER):].split(LEDGER)
     spec = json.loads(raw, object_pairs_hook=unique)
@@ -54,10 +56,16 @@ def parse(text):
     require(isinstance(tasks, dict) and tasks, "provide tasks keyed by ID")
     remaining = set(tasks)
     for key, task in tasks.items():
-        require(re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", key) and isinstance(task, dict),
+        require(key not in ("FINAL", "PLAN") and re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", key) and isinstance(task, dict),
                 f"invalid task {key}")
         deps = task.pop("needs", None)
+        prior = task.pop("prior_retries", [])
+        require(isinstance(prior, list) and len(prior) <= 2 and
+                all(isinstance(h, str) and h.strip() for h in prior),
+                f"{key}: prior_retries must list up to two hypotheses")
         check_fields(task, "result check")
+        if prior:
+            task["prior_retries"] = [h.strip().casefold() for h in prior]
         require(isinstance(deps, list) and all(isinstance(d, str) and d in tasks for d in deps),
                 f"{key}: needs must list known IDs")
         task["needs"] = deps
@@ -75,7 +83,10 @@ def parse(text):
 
 def replay(text):
     spec, tasks, events, signature = parse(text)
-    passed, held, tries, metrics = {}, {}, {}, {}
+    passed, held, metrics = {}, {}, {}
+    tries = {k: list(t["prior_retries"]) for k, t in tasks.items() if "prior_retries" in t}
+    invalidated, superseded = {}, []
+    last = started = None
     holds = {}
     decisions = []
     active = closed = None
@@ -86,15 +97,20 @@ def replay(text):
         check_fields(event, "action plan time " + FIELDS[action])
         require(event["plan"] == signature, "spec changed after recording. Restore it or create a successor plan")
         key = event.get("id")
-        require(key is None or key in tasks, f"unknown task {key}")
+        last = dict(action=action, id=key, time=event["time"], sequence=i)
+        require(key is None or key in tasks or (key == "PLAN" and action == "decide")
+                or (key == "FINAL" and action in ("hold", "resolve")), f"unknown task {key}")
         require(not closed or action in ("invalidate", "measure"), "closed. Invalidate affected work first")
         if action == "start":
-            require(active is None and key not in held and key not in passed
+            require(active is None, f"pass or hold active task {active} first")
+            require(key not in held and key not in passed
                     and all(d in passed for d in tasks[key]["needs"]), f"{key} is not ready")
             active = key
+            started = event["time"]
         elif action == "pass":
             require(active == key, "pass the active task only")
             passed[key] = event["evidence"]
+            invalidated.pop(key, None)
             active = None
         elif action == "retry":
             history = tries.setdefault(key, [])
@@ -112,6 +128,8 @@ def replay(text):
                 active = None
         elif action == "resolve":
             require(key in held, "resolve an existing hold")
+            if key == "FINAL":
+                require(len(passed) == len(tasks), "verify all tasks before final acceptance")
             del held[key]
         elif action == "invalidate":
             dirty = {key}
@@ -121,26 +139,42 @@ def replay(text):
                     break
                 dirty.update(more)
             for k in dirty:
+                if k in passed:
+                    tries.pop(k, None)
                 passed.pop(k, None)
+                invalidated[k] = event["reason"]
+            for decision in decisions:
+                if decision["id"] in dirty or decision["id"] == "PLAN":
+                    decision["stale"] = True
+            if closed:
+                superseded.append(closed)
+                held["FINAL"] = ["approval", "Check prior delivery before closing again"]
+                holds["approval"] = holds.get("approval", 0) + 1
             if active in dirty:
                 active = None
             closed = None
         elif action == "decide":
-            require(active == key, "record against the active task")
-            decisions.append({k: event[k] for k in FIELDS[action].split()})
+            require(active == key or key == "PLAN", "record against the active task or PLAN")
+            decision = {k: event[k] for k in FIELDS[action].split()}
+            decisions.append(dict(decision, sequence=i, time=event["time"], stale=False))
         elif action == "measure":
             metric = event["metric"]
             require(metric in ("operator_seconds", "prompts", "restarts", "exchanges")
                     and event["value"].isascii() and event["value"].isdigit(), "expected metric and nonnegative integer")
             metrics[metric] = metrics.get(metric, 0) + int(event["value"])
         elif action == "close":
-            require(len(passed) == len(tasks), "finish all tasks and verify the integrated result")
+            require(not held and len(passed) == len(tasks), "resolve holds, finish all tasks and verify the integrated result")
             closed = event["evidence"]
-    ready = [k for k, t in tasks.items() if k not in passed and k not in held and k != active
+        else:
+            raise ValueError(f"unhandled action {action}")
+    ready = [] if active else [k for k, t in tasks.items() if k not in passed and k not in held
              and all(d in passed for d in t["needs"])]
     state = ("closed" if closed else "continue" if active or ready else
+             "prepared" if "FINAL" in held and len(passed) == len(tasks) else
              "verify" if len(passed) == len(tasks) else "blocked")
     return dict(tasks=tasks, revision=hashlib.sha256(text.encode()).hexdigest()[:16], state=state,
+                last_event=last, active_since=started if active else None,
+                invalidated=invalidated, superseded=superseded,
                 active=active, ready=ready, held=held, passed=passed, retries=tries,
                 hold_counts=holds, decisions=decisions, measured=metrics, final=closed, **spec)
 
@@ -152,6 +186,9 @@ def main():
     parser.add_argument("revision", nargs="?", help="revision from brief for writes")
     parser.add_argument("fields", nargs="*", help="action and values for record, evidence for close")
     parser.add_argument("--actions", action="store_true", help="print field names only")
+    if sys.argv[1:] == ["--actions"]:
+        print(json.dumps(FIELDS))
+        return
     args = parser.parse_args()
     if args.actions:
         print(json.dumps(FIELDS))
@@ -171,7 +208,7 @@ def main():
         updated = text.rstrip("\n") + "\n- " + json.dumps(event, sort_keys=True) + "\n"
         result = replay(updated)
         require(not path.is_symlink(), "use the real plan path")
-        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf-8") as tmp:
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf-8", newline="\n") as tmp:
             tmp.write(updated)
         try:
             require(path.read_text(encoding="utf-8") == text, "plan changed. Run brief again")
