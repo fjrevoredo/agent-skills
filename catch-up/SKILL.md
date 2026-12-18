@@ -46,6 +46,10 @@ If approval covers only some actions, do only those actions.
 ## 2B. CONTINUE — modernize and ELI5
 
 1. **Modernize:**
+   - For a PR, read [Modernize](../modernize/SKILL.md) and use its intent and
+     drift checks. If it is unavailable, use the checks below. Follow the
+     target repository's rules and obtain authorization for any rebase or
+     push of the named branch unless already given.
    - Check base-branch changes since divergence for conceptual conflicts
      (changed APIs, invariants, or deleted/moved paths) — a clean rebase does
      not prove the implementation still fits.
