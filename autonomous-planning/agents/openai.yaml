@@ -1,4 +1,4 @@
 interface:
   display_name: "Autonomous Planning"
-  short_description: "Plan and verify work with fewer interruptions"
-  default_prompt: "Use $autonomous-planning to prepare an outcome-based plan for this task."
+  short_description: "Own the outcome and verify it in use"
+  default_prompt: "Use $autonomous-planning to define success from the perspective of the user, challenge assumptions and verify the requested outcome within scope."

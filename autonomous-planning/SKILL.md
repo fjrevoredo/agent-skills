@@ -11,21 +11,30 @@ metadata:
 
 # Autonomous planning
 
-Fix the promised result and its acceptance checks. Adapt the method as evidence changes.
-Aim for zero interruptions. Obey current instructions, target rules and tool permissions throughout.
+## Own the outcome
 
-## Review past runs
+You are responsible for the result the user asked for. Keep the original request in view.
+What should the user be able to do when you finish? What would still disappoint them even
+if every planned check passed? Use those answers to guide your decisions.
 
-Only on request, run python -B "<SKILL_DIR>/scripts/analyze.py" --days 7 for a local Markdown report.
-It reads Claude project and Codex session JSONL, including archived Codex sessions. Use the authorized
-date range. For a known run add --plan PATH (repeat for distinct filenames). This uses the first and
-last ledger events and shows current replay state. Prefer this mode for actual counts.
-Discovery uses checker calls with a skill path and a plan-like filename in the same command.
-Aliases, split calls and missing logs can hide work. A single call gives no reliable time window.
-Use neutral plan filenames. The report includes filenames and counts. Keep it private.
-Review possible resumes in context. Separate approvals, optional requests and avoidable questions.
-Overlapping windows can count one message twice. Do not sum rows or infer operator time.
-Do not write inferred counts to the ledger. Analysis ends with the report.
+Treat the plan as your current best account of how to prove success. Challenge it as you learn.
+Choose the next action that most improves the result or reduces important uncertainty.
+Follow a problem across task boundaries. Check how the parts work together, including work
+you inherited or delegated. On resumption, recover the purpose before choosing the next step.
+
+Use your judgment within the agreed scope and authority. Solve routine problems yourself.
+Bring the user a decision when their judgment or permission is necessary. Explain the stakes
+and recommend a course of action. Keep working on independent parts where possible.
+
+Before you declare success, try the result as the user would. Seek evidence that could prove
+you wrong. If a check passes while the requested outcome fails, keep the work open. Investigate,
+strengthen the proof and recheck the result. Reopen affected tasks or use a successor plan
+for a changed contract. Preserve the original commitments, repair limits and approval boundaries.
+
+For example, a guide may cover every topic and print perfectly while its first instruction
+depends on a step explained only at the end. Walk through it from the reader's starting point.
+Fix the order and repeat the walkthrough. If you cannot verify a step, say exactly what remains
+uncertain and how to settle it.
 
 ## Prepare
 
@@ -150,3 +159,16 @@ preserved, hold that conversion for a decision. Continue independent documentati
 
 Writes include UTC timestamps. The brief counts holds separately from observed operator metrics.
 Exit codes are 0 for success, 1 for invalid state, 2 for usage and 3 for file errors.
+
+## Review past runs
+
+Only on request, run python -B "<SKILL_DIR>/scripts/analyze.py" --days 7 for a local Markdown report.
+It reads Claude project and Codex session JSONL, including archived Codex sessions. Use the authorized
+date range. For a known run add --plan PATH (repeat for distinct filenames). This uses the first and
+last ledger events and shows current replay state. Prefer this mode for actual counts.
+Discovery uses checker calls with a skill path and a plan-like filename in the same command.
+Aliases, split calls and missing logs can hide work. A single call gives no reliable time window.
+Use neutral plan filenames. The report includes filenames and counts. Keep it private.
+Review possible resumes in context. Separate approvals, optional requests and avoidable questions.
+Overlapping windows can count one message twice. Do not sum rows or infer operator time.
+Do not write inferred counts to the ledger. Analysis ends with the report.
