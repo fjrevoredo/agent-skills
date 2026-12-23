@@ -3,16 +3,29 @@ name: autonomous-planning
 description: |
   Create, verify, execute or resume an autonomous implementation plan when the user explicitly
   requests autonomous planning, asks for a long implementation run with minimal interruptions,
-  or supplies an Autonomous plan v1 file. Use for code and non-code deliverables. Leave ordinary
+  supplies an Autonomous plan v1 file, or requests a review of autonomous planning sessions. Use for code and non-code deliverables. Leave ordinary
   plans and manual-planning files to their own workflow.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Autonomous planning
 
 Fix the promised result and its acceptance checks. Adapt the method as evidence changes.
 Aim for zero interruptions. Obey current instructions, target rules and tool permissions throughout.
+
+## Review past runs
+
+Only on request, run python -B "<SKILL_DIR>/scripts/analyze.py" --days 7 for a local Markdown report.
+It reads Claude project and Codex session JSONL, including archived Codex sessions. Use the authorized
+date range. For a known run add --plan PATH (repeat for distinct filenames). This uses the first and
+last ledger events and shows current replay state. Prefer this mode for actual counts.
+Discovery uses checker calls with a skill path and a plan-like filename in the same command.
+Aliases, split calls and missing logs can hide work. A single call gives no reliable time window.
+Use neutral plan filenames. The report includes filenames and counts. Keep it private.
+Review possible resumes in context. Separate approvals, optional requests and avoidable questions.
+Overlapping windows can count one message twice. Do not sum rows or infer operator time.
+Do not write inferred counts to the ledger. Analysis ends with the report.
 
 ## Prepare
 
@@ -59,7 +72,13 @@ python "<SKILL_DIR>/scripts/plan.py" close PLAN REV "Final integrated check and 
 ~~~
 
 Read last_event, active_since and invalidated in the brief. Reassess stale decisions before reuse.
-Read brief on entry and after a stale revision. Every write returns the updated brief.
+On entry or after a stale revision run python "<SKILL_DIR>/scripts/plan.py" recover PLAN.
+Use brief for full details. Recovery reports ledger evidence only. Missing repair entries mean two
+attempts remain. If the last repair passed, record pass even when no attempts remain.
+Check the latest successor and the actual checkout. Inspect pending edits, jobs and receipts.
+If the result already exists, verify it before recording pass. If a repair failed and none remain,
+hold the task. Continue authorized work without asking for routine confirmation.
+Every write returns the updated brief.
 Compare the plan with actual files, running state and current authority. Never blindly repeat
 an uncertain effect. On conflict or corruption preserve evidence and recover the last known
 valid plan before writing. A partial edit needs inspection even if no event mentions it.

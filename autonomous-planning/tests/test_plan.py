@@ -36,6 +36,15 @@ class Pilot(unittest.TestCase):
     def record(self, *args, fail=False):
         return self.cli("record", self.state["revision"], *args, fail=fail)
 
+    def test_recover_is_read_only(self):
+        self.record("start", "A")
+        self.record("retry", "A", "inspect input")
+        before = self.path.read_bytes()
+        brief = self.cli("recover")
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(brief["active"], "A")
+        self.assertEqual(brief["repairs"]["A"]["remaining"], 1)
+
     def test_graph(self):
         for bad in [self.original.replace("v1", "manual-planning"),
                     self.original.replace("[]", '["C"]', 1),

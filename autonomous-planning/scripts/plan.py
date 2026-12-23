@@ -179,9 +179,33 @@ def replay(text):
                 hold_counts=holds, decisions=decisions, measured=metrics, final=closed, **spec)
 
 
+def recovery(state):
+    """Describe the next check without asserting what happened outside the ledger."""
+    focus = [state["active"]] if state["active"] else state["ready"]
+    next_step = {
+        "blocked": "Recheck holds. Resolve only with evidence.",
+        "prepared": "Check prior receipts and FINAL. Do not repeat delivery.",
+        "closed": "Stop. Reopen only if evidence changed.",
+        "verify": "Run the integrated check before closure.",
+        "continue": "Choose a ready task and record start before work.",
+    }[state["state"]]
+    if state["active"]:
+        next_step = ("Inspect partial work and running jobs. Check the result before repeating "
+                     "anything. If verified, record pass. Otherwise resume within budget or hold.")
+    keys = ("revision", "state", "goal", "authority", "limits", "final_check", "active",
+            "active_since", "last_event", "passed", "held", "invalidated", "superseded",
+            "decisions", "final", "ready")
+    return dict({k: state[k] for k in keys},
+                preflight="Verify latest plan, checkout, current authority, changes and receipts. "
+                          "Reassess stale decisions. Never repeat an uncertain effect.",
+                next_step=next_step, checks={k: state["tasks"][k] for k in focus},
+                repairs={k: dict(used=v, remaining=2-len(v))
+                         for k, v in state["retries"].items()})
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, epilog="Example: plan.py record plan.md REV start A")
-    parser.add_argument("command", choices=["validate", "brief", "record", "close"])
+    parser.add_argument("command", choices=["validate", "brief", "recover", "record", "close"])
     parser.add_argument("path", type=Path)
     parser.add_argument("revision", nargs="?", help="revision from brief for writes")
     parser.add_argument("fields", nargs="*", help="action and values for record, evidence for close")
@@ -217,6 +241,8 @@ def main():
             Path(tmp.name).unlink(missing_ok=True)
     else:
         require(args.revision is None, "read commands take only the plan path")
+    if args.command == "recover":
+        result = recovery(result)
     print(json.dumps(result, sort_keys=True))
 
 
