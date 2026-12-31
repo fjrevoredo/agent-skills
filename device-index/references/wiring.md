@@ -108,6 +108,31 @@ a temp folder: `opencode run "List only the names of the skills you can load."`
 - Skills: `~/.agents/skills/`. Start a new session after edits.
 - Official reference: https://developers.openai.com/codex/guides/agents-md (checked 2026-12-03).
 
+## Antigravity
+
+Google's agent: the CLI `agy` and the desktop app share `~/.gemini/`. Verified on CLI 1.6.7 (Windows 11).
+
+- Detect: `agy` on PATH or `~/.gemini/antigravity-cli/`. `~/.gemini/` alone can also mean Gemini CLI.
+- File this skill writes: `~/.gemini/config/rules/device-index.md` (whole file, owned by this skill).
+- The file must start with this frontmatter. Without it the CLI does not load the file, and gives no warning:
+
+  ```markdown
+  ---
+  trigger: always_on
+  ---
+  ```
+
+- Pointer line: ``- Read `~/.device/INDEX.md` at the start of each session.`` An `@file` line stays plain text.
+- `~/.gemini/GEMINI.md` also loads in each session. Remove an older device-index block from it, so the
+  pointer loads once. Keep every other line.
+- Load check: from a neutral folder, `agy -p "List the global rule files in your instructions."`.
+- Headless check: `agy -p "<q>"`; allow the agent to read the index. `agy -p` refuses a tool that needs
+  approval and still exits with code 0, so read the answer, not the exit code.
+- Skills: `~/.agents/skills/` does not load by itself. Add an absolute path in `~/.gemini/config/skills.json`:
+  `{"entries": [{"path": "<home>/.agents/skills"}]}`. Keep the existing entries.
+- Agent shell on Windows: Windows PowerShell 5.1. It runs the user's profile and sets `ANTIGRAVITY_AGENT`.
+- Start a new session after edits.
+
 ## pi
 
 pi follows no imports. Add the block with the "read" pointer line. When `~/.pi/agent/AGENTS.md`
@@ -143,7 +168,7 @@ it is the persona file, so keep the pointer out of it.
 
 ## Merge rules
 
-- Prefer a whole file this skill owns (Claude Code rules file, an `instructions` file). Then
+- Prefer a whole file this skill owns (Claude Code or Antigravity rules file, an `instructions` file). Then
   install, check and uninstall are file operations, and the user's own file is not touched.
 - Otherwise read the whole target file first; propose an insertion, not a rewrite.
 - An existing device-index block → replace that block only. The index must load **once** per
@@ -174,6 +199,7 @@ q='Answer from your loaded instructions only, without running tools: where is <f
 claude -p "$q"
 opencode run "$q"
 pi -p "$q"
+agy -p "Read your device index first. Where is <fact>?"
 (cd "<gateway folder>" && hermes chat --oneshot --quiet --source tool -q "$q")  # Hermes: not the temp folder
 ```
 

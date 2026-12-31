@@ -3,7 +3,7 @@
 # Read-only survey of a developer machine for the device-index skill.
 # Runs on macOS /bin/bash 3.2 and Linux bash. No side effects, no secret values.
 
-VERSION="1.3.0"
+VERSION="1.4.0"
 MAX=12          # items shown per list
 PARTIAL=0       # set to 1 when a section times out or fails
 SHELL_TO_PROBE="${SHELL:-}"
@@ -190,7 +190,7 @@ s_index() {
   for f in "$HOME/.claude/CLAUDE.md" "$HOME"/.claude/rules/*.md "$HOME/.pi/agent/AGENTS.md" \
            "$HOME/.pi/agent/AGENTS.local.md" "$HOME/.pi/agent/CLAUDE.md" \
            "$HOME/.config/opencode/AGENTS.md" "$HOME"/.config/opencode/profiles/*/AGENTS.md \
-           "$HOME/.codex/AGENTS.md" "$HOME/.gemini/GEMINI.md" "$h1" "$h2"; do
+           "$HOME/.codex/AGENTS.md" "$HOME/.gemini/GEMINI.md" "$HOME"/.gemini/config/rules/*.md "$h1" "$h2"; do
     [ -f "$f" ] || continue
     if grep -q -E '\.device|device index|INDEX\.md' "$f" 2>/dev/null; then
       kv "pointer $(tilde "$f")" "yes: $(grep -n -E '\.device|INDEX\.md' "$f" | head -3 | cut -c1-120 | tr '\n' ' ')"
@@ -523,6 +523,12 @@ s_agents() {
       *) kv hermes_terminal_cwd "$(tilde "$hc")" ;;
     esac
     kv hermes_skills "$(ls -1 "$(hermes_home)/skills" 2>/dev/null | cap_list)"
+  fi
+  if [ -d "$HOME/.gemini/antigravity-cli" ] || have agy; then
+    kv antigravity "$(ver_line agy agy --version)"
+    kv antigravity_rules "$(ls -1 "$HOME/.gemini/config/rules" 2>/dev/null | cap_list)"
+    [ -f "$HOME/.gemini/config/mcp_config.json" ] && kv antigravity_mcp "$(json_keys "$HOME/.gemini/config/mcp_config.json" .mcpServers)"
+    kv antigravity_skills_json "$([ -f "$HOME/.gemini/config/skills.json" ] && echo present || echo absent)"
   fi
   kv shared_skills "$(ls -1 "$HOME/.agents/skills" 2>/dev/null | cap_list)"
   kv other_agents "$( { [ -d "$HOME/.codex" ] && echo codex; [ -d "$HOME/.gemini" ] && echo gemini;

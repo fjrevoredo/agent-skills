@@ -21,7 +21,7 @@ $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 $ConfirmPreference = 'None'
 
-$script:ProbeVersion = '1.3.0'
+$script:ProbeVersion = '1.4.0'
 $script:Partial = $false
 $script:AllSections = @('index', 'os', 'packages', 'languages', 'containers', 'shells', 'envgap',
     'secrets', 'synced', 'agents', 'apps', 'repos')
@@ -287,8 +287,8 @@ function Invoke-SectionIndex {
         (Join-Path $script:HomeDir '.codex\AGENTS.md'),
         (Join-Path $script:HomeDir '.gemini\GEMINI.md')
     )
-    $rulesDir = Join-Path $script:HomeDir '.claude\rules'
-    if (Test-Path -LiteralPath $rulesDir) {
+    foreach ($rulesDir in @((Join-Path $script:HomeDir '.claude\rules'), (Join-Path $script:HomeDir '.gemini\config\rules'))) {
+        if (-not (Test-Path -LiteralPath $rulesDir)) { continue }
         $files += @(Get-ChildItem -LiteralPath $rulesDir -Filter '*.md' -File -Force -ErrorAction SilentlyContinue | ForEach-Object FullName)
     }
     $profilesDir = Join-Path $script:HomeDir '.config\opencode\profiles'
@@ -642,6 +642,15 @@ function Invoke-SectionAgents {
         } else { Format-Tilde $hc }
         Write-Kv 'hermes_terminal_cwd' $hcText
         Write-Kv 'hermes_skills' (Format-Cap (Get-ChildNames (Join-Path $hermesHome 'skills') -Directories))
+    }
+    $agyDir = Join-Path $script:HomeDir '.gemini\antigravity-cli'
+    if ((Test-Path -LiteralPath $agyDir) -or (Test-Cmd 'agy')) {
+        $agyConfig = Join-Path $script:HomeDir '.gemini\config'
+        Write-Kv 'antigravity' (Get-VerLine 'agy')
+        Write-Kv 'antigravity_rules' (Format-Cap @(Get-ChildNames (Join-Path $agyConfig 'rules')))
+        $mj = Read-JsonFile (Join-Path $agyConfig 'mcp_config.json')
+        if ($mj) { Write-Kv 'antigravity_mcp' (Format-Cap (Get-KeyNames $mj 'mcpServers')) }
+        Write-Kv 'antigravity_skills_json' $(if (Test-Path -LiteralPath (Join-Path $agyConfig 'skills.json')) { 'present' } else { 'absent' })
     }
     Write-Kv 'shared_skills' (Format-Cap (Get-ChildNames (Join-Path $script:HomeDir '.agents\skills')))
     $other = @()
